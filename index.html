@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
+
     <title>Vortex Elite | Shield Update</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -103,10 +109,8 @@
 </head>
 <body>
 
-    <!-- Menu Overlay -->
     <div id="overlay" class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/90 text-white p-4">
         <div class="max-w-xl w-full glass p-8 rounded-2xl relative overflow-hidden">
-            <!-- Decorative Background Element -->
             <div class="absolute -top-20 -right-20 w-64 h-64 bg-emerald-600/20 rounded-full blur-3xl"></div>
             
             <div class="text-center mb-8 relative z-10">
@@ -134,7 +138,6 @@
         </div>
     </div>
 
-    <!-- HUD -->
     <div id="hud" class="fixed inset-0 pointer-events-none hidden opacity-100 transition-opacity">
         <div id="shield-overlay">
             <div id="shield-text">SHIELD ACTIVE <span id="shield-timer">5.0</span>S</div>
@@ -194,14 +197,13 @@
             hp: 100, score: 0, velocity: new THREE.Vector3(),
             onGround: false, lookEuler: new THREE.Euler(0, 0, 0, 'YXZ'),
             activeWeapon: 0, lastFire: 0,
-            bobTime: 0, // For realistic head bobbing
-            shieldTimer: 0 // Track landing shield
+            bobTime: 0,
+            shieldTimer: 0
         };
 
         const touches = { move: { id: null, startX: 0, startY: 0 }, look: { id: null, lastX: 0, lastY: 0 } };
         const inputs = { moveX: 0, moveZ: 0, fire: false };
 
-        // Procedural Texture Generator
         function generateTexture(type) {
             const canvas = document.createElement('canvas');
             canvas.width = 512; canvas.height = 512;
@@ -213,7 +215,6 @@
                     ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
                     ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
                 }
-                // Grid lines
                 ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 4;
                 for(let i=0; i<=512; i+=128) {
                     ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,512); ctx.stroke();
@@ -234,7 +235,6 @@
 
         function init() {
             scene = new THREE.Scene();
-            // Photorealistic Fog & Background
             scene.background = new THREE.Color(0x8899aa);
             scene.fog = new THREE.FogExp2(0x8899aa, 0.008);
 
@@ -244,7 +244,6 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             
-            // Realism Rendering Settings
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.outputEncoding = THREE.sRGBEncoding;
@@ -264,13 +263,11 @@
         }
 
         function setupRealisticEnv() {
-            // Hemisphere Light (Sky/Ground bounce)
             const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
             hemiLight.position.set(0, 200, 0);
             scene.add(hemiLight);
 
-            // Sun Light with soft shadows
-            const sun = new THREE.DirectionalLight(0xfff5e6, 1.5); // Warm sun color
+            const sun = new THREE.DirectionalLight(0xfff5e6, 1.5); 
             sun.position.set(100, 150, 50);
             sun.castShadow = true;
             sun.shadow.mapSize.width = 2048;
@@ -283,7 +280,6 @@
             sun.shadow.bias = -0.0005;
             scene.add(sun);
 
-            // Floor
             const concreteTex = generateTexture('concrete');
             concreteTex.repeat.set(40, 40);
             const floorGeo = new THREE.PlaneGeometry(1000, 1000);
@@ -295,7 +291,6 @@
             floor.receiveShadow = true;
             scene.add(floor);
 
-            // Buildings
             const wallTex = generateTexture('wall');
             const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.8 });
             
@@ -309,7 +304,6 @@
                 b.castShadow = true; b.receiveShadow = true;
                 scene.add(b);
 
-                // Add simple roof border for detail
                 const roof = new THREE.Mesh(new THREE.BoxGeometry(w+0.5, 0.5, d+0.5), new THREE.MeshStandardMaterial({color: 0x111111}));
                 roof.position.set(b.position.x, h, b.position.z);
                 roof.castShadow = true;
@@ -319,7 +313,6 @@
 
         let gunContainer, gunMesh;
         function setupWeaponSystem() {
-            // Container handles sway and bobbing
             gunContainer = new THREE.Group(); 
             camera.add(gunContainer);
             scene.add(camera);
@@ -369,13 +362,10 @@
             const mat = new THREE.MeshStandardMaterial({color: 0x2c3e50, roughness: 0.7});
             const skin = new THREE.MeshStandardMaterial({color: 0xe0ac69, roughness: 0.6});
             
-            // Torso
             const torso = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.4), mat);
             torso.position.y = 1.0;
-            // Head
             const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 0.3), skin);
             head.position.y = 1.6;
-            // Legs
             const legGeo = new THREE.BoxGeometry(0.2, 0.8, 0.2);
             const lLeg = new THREE.Mesh(legGeo, mat); lLeg.position.set(-0.15, 0.4, 0);
             const rLeg = new THREE.Mesh(legGeo, mat); rLeg.position.set(0.15, 0.4, 0);
@@ -389,7 +379,21 @@
             scene.add(bot);
         }
 
+        // --- FULLSCREEN LOGIC ---
+        function requestFullScreen() {
+            const doc = document.documentElement;
+            if (doc.requestFullscreen) {
+                doc.requestFullscreen().catch((err) => console.log(err));
+            } else if (doc.webkitRequestFullscreen) { /* Safari/Chrome older versions */
+                doc.webkitRequestFullscreen();
+            } else if (doc.msRequestFullscreen) { /* IE11 */
+                doc.msRequestFullscreen();
+            }
+        }
+
         function startDrop() {
+            requestFullScreen(); // Trigger Fullscreen on Interaction
+
             gameState = 'dropping';
             camera.position.set(0, CONFIG.SKY_HEIGHT, 0);
             document.getElementById('overlay').style.display = 'none';
@@ -428,7 +432,6 @@
                         player.lookEuler.x = Math.max(-1.5, Math.min(1.5, player.lookEuler.x));
                         touches.look.lastX = t.clientX; touches.look.lastY = t.clientY;
                         
-                        // Weapon sway
                         gunContainer.position.x = THREE.MathUtils.lerp(gunContainer.position.x, 0.25 + dx*0.001, 0.1);
                     }
                 }
@@ -464,17 +467,14 @@
             player.lastFire = now;
 
             const ray = new THREE.Raycaster();
-            // Apply spread
             const dir = new THREE.Vector3(0,0,-1).applyEuler(player.lookEuler);
             dir.x += (Math.random()-0.5)*w.spread; dir.y += (Math.random()-0.5)*w.spread;
             ray.set(camera.position, dir.normalize());
             
-            // Realistic Recoil (Kick back and up)
             gunMesh.position.z = 0.1; 
             gunMesh.rotation.x = w.recoil;
-            player.lookEuler.x += w.recoil * 0.5; // Slight camera kick
+            player.lookEuler.x += w.recoil * 0.5;
 
-            // Muzzle Flash
             if(w.id !== 'knife') {
                 const flash = new THREE.PointLight(0xffaa00, 2, 5);
                 flash.position.set(0, 0, -0.5); gunMesh.add(flash);
@@ -493,7 +493,6 @@
                     target.userData.hp = 100;
                 }
             } else {
-                // Hit environment
                 const envHits = ray.intersectObjects(scene.children.filter(c => !bots.includes(c) && c !== camera));
                 if(envHits.length > 0 && envHits[0].distance < w.range) {
                     createDust(envHits[0].point);
@@ -529,17 +528,14 @@
         }
 
         function createExplosion(pos) {
-            // Flash
             const light = new THREE.PointLight(0xff6600, 10, 30);
             light.position.copy(pos); scene.add(light);
             setTimeout(() => scene.remove(light), 100);
 
-            // Fireball
             const fire = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff4400, transparent: true, opacity: 0.9 }));
             fire.position.copy(pos); scene.add(fire);
             particles.push({m: fire, l: 0.3, type: 'fire'});
 
-            // Smoke clouds
             for(let i=0; i<5; i++) {
                 const smoke = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), new THREE.MeshStandardMaterial({ color: 0x222222, transparent: true, opacity: 0.8 }));
                 smoke.position.copy(pos).add(new THREE.Vector3((Math.random()-0.5)*2, Math.random()*2, (Math.random()-0.5)*2));
@@ -547,7 +543,6 @@
                 particles.push({m: smoke, l: 1.5, type: 'smoke'});
             }
 
-            // Debris Physics
             for(let i=0; i<10; i++) {
                 const deb = new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.2), new THREE.MeshStandardMaterial({color: 0x111111}));
                 deb.position.copy(pos);
@@ -555,7 +550,6 @@
                 scene.add(deb); particles.push({m: deb, l: 2.0, v: vel, type: 'debris'});
             }
 
-            // Damage
             bots.forEach(b => {
                 if(b.position.distanceTo(pos) < 8) {
                     b.userData.hp -= 200;
@@ -571,14 +565,13 @@
             const dt = Math.min(clock.getDelta(), 0.1);
             camera.quaternion.setFromEuler(player.lookEuler);
 
-            // Return gun from sway/recoil smoothly
             const basePos = CONFIG.WEAPONS[player.activeWeapon].id === 'pistol' ? 0.2 : 0.25;
             gunContainer.position.x = THREE.MathUtils.lerp(gunContainer.position.x, basePos, 0.1);
             gunMesh.position.z = THREE.MathUtils.lerp(gunMesh.position.z, 0, 0.1);
             gunMesh.rotation.x = THREE.MathUtils.lerp(gunMesh.rotation.x, 0, 0.1);
 
             if (gameState === 'dropping') {
-                player.velocity.y -= CONFIG.GRAVITY * 0.5; // Parachute drag
+                player.velocity.y -= CONFIG.GRAVITY * 0.5; 
                 const move = new THREE.Vector3(inputs.moveX, 0, -inputs.moveZ).applyQuaternion(camera.quaternion);
                 camera.position.x += move.x * 0.3; camera.position.z += move.z * 0.3;
                 camera.position.y += player.velocity.y;
@@ -588,13 +581,11 @@
                     gameState = 'playing';
                     document.getElementById('drop-status').style.display = 'none';
                     
-                    // Activate Shield on Land
                     player.shieldTimer = 5.0;
                     document.getElementById('shield-overlay').style.display = 'block';
                 }
             } else if (gameState === 'playing') {
                 
-                // Shield logic
                 if (player.shieldTimer > 0) {
                     player.shieldTimer -= dt;
                     document.getElementById('shield-timer').innerText = player.shieldTimer.toFixed(1);
@@ -612,7 +603,6 @@
                 player.velocity.y -= CONFIG.GRAVITY;
                 camera.position.add(player.velocity);
 
-                // Realistic Head Bobbing
                 if (camera.position.y < 1.6) {
                     camera.position.y = 1.6; player.velocity.y = 0; player.onGround = true;
                     if(inputs.moveX !== 0 || inputs.moveZ !== 0) {
@@ -624,7 +614,6 @@
                 if (inputs.fire) fire();
             }
 
-            // Grenades Physics
             for(let i=grenades.length-1; i>=0; i--) {
                 const n = grenades[i];
                 n.vel.y -= CONFIG.GRAVITY; n.mesh.position.add(n.vel);
@@ -640,11 +629,9 @@
                 }
             }
 
-            // Bots Animation & AI
             if (gameState === 'playing') {
                 bots.forEach(bot => {
                     bot.userData.walkTime += dt * 10;
-                    // Simple walk cycle
                     bot.userData.lLeg.rotation.x = Math.sin(bot.userData.walkTime) * 0.5;
                     bot.userData.rLeg.rotation.x = Math.sin(bot.userData.walkTime + Math.PI) * 0.5;
 
@@ -654,21 +641,21 @@
                         bot.lookAt(camera.position.x, 0, camera.position.z);
                     }
                     if(d.length() < 15 && Date.now() > bot.userData.nextS) {
-                        // Raycast to check line of sight
                         const ray = new THREE.Raycaster(bot.position.clone().setY(1.5), d.normalize());
                         const hits = ray.intersectObjects(scene.children.filter(c => c !== bot));
                         if(hits.length === 0 || hits[0].distance > d.length() - 2) {
                             
-                            // Check if player shield is active before applying damage
                             if (player.shieldTimer <= 0) {
                                 player.hp -= 8; 
                                 document.getElementById('hp-bar').style.width = Math.max(0, player.hp) + '%';
                                 
-                                // Hit visual feedback
                                 document.getElementById('hud').style.background = 'rgba(255,0,0,0.2)';
                                 setTimeout(()=> document.getElementById('hud').style.background = 'transparent', 100);
 
-                                if(player.hp <= 0) location.reload();
+                                if(player.hp <= 0) {
+                                    if (document.exitFullscreen) document.exitFullscreen();
+                                    location.reload();
+                                }
                             }
                             
                             bot.userData.nextS = Date.now() + 1000 + Math.random()*1000;
@@ -677,7 +664,6 @@
                 });
             }
 
-            // Advanced Particle Physics
             for(let i=particles.length-1; i>=0; i--) {
                 const p = particles[i];
                 p.l -= dt;
@@ -692,7 +678,7 @@
                 } else if (p.type === 'dust') {
                     p.m.scale.addScalar(dt * 5);
                     p.m.material.opacity = p.l / 0.4;
-                } else if (p.v) { // Physical particles (sparks, debris)
+                } else if (p.v) { 
                     p.v.y -= CONFIG.GRAVITY * 2;
                     p.m.position.add(p.v);
                     if(p.m.position.y < 0) { p.m.position.y = 0; p.v.y *= -0.3; p.v.multiplyScalar(0.5); }
